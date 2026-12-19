@@ -1,0 +1,977 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pola dan Tata Kerja &amp; PRD — PT. Bahari Alam Ceria</title>
+  <style>
+    :root {
+      --navy-950: #0B192C;
+      --navy-800: #1E3A5F;
+      --slate-900: #0F172A;
+      --slate-700: #334155;
+      --slate-600: #475569;
+      --slate-500: #64748B;
+      --slate-200: #E2E8F0;
+      --slate-100: #F1F5F9;
+      --canvas: #F8F9FB;
+      --ok: #047857;
+      --pending: #B45309;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--canvas);
+      color: var(--slate-900);
+      line-height: 1.6;
+    }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+    .topbar {
+      background: #fff;
+      border-bottom: 1px solid var(--slate-200);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .topbar-inner {
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand { font-family: Georgia, serif; font-weight: 700; font-size: 17px; color: var(--slate-900); text-decoration: none; }
+    .nav { display: flex; gap: 20px; font-size: 13px; }
+    .nav a { color: var(--slate-600); text-decoration: none; font-weight: 500; }
+    .nav a:hover { color: var(--navy-800); }
+    .btn {
+      background: var(--navy-800);
+      color: #fff;
+      border: 0;
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover { background: var(--navy-950); }
+    .hero {
+      background: linear-gradient(135deg, #0B192C 0%, #1E3A5F 100%);
+      color: #fff;
+      padding: 56px 0 48px;
+    }
+    .kicker { font-size: 12px; color: #CBD5E1; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; margin-bottom: 12px; }
+    .hero h1 { font-family: Georgia, serif; font-size: clamp(28px, 4vw, 44px); line-height: 1.15; margin: 0 0 14px; }
+    .hero p { max-width: 760px; color: #E2E8F0; font-size: 15px; margin: 0; }
+    .summary-strip {
+      background: #fff;
+      border-bottom: 1px solid var(--slate-200);
+    }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    }
+    .summary-cell {
+      padding: 18px 20px;
+      border-right: 1px solid var(--slate-200);
+    }
+    .summary-cell:last-child { border-right: 0; }
+    .summary-label { font-size: 11px; color: var(--slate-500); margin-bottom: 4px; }
+    .summary-val { font-size: 14px; font-weight: 600; color: var(--slate-900); }
+    section { padding: 48px 0; border-bottom: 1px solid var(--slate-200); }
+    .section-kicker { font-size: 12px; font-weight: 600; color: var(--navy-800); margin: 0 0 6px; }
+    h2 { font-family: Georgia, serif; font-size: 28px; margin: 0 0 8px; }
+    h3 { font-family: Georgia, serif; font-size: 21px; margin: 6px 0 8px; }
+    .muted { color: var(--slate-600); font-size: 14px; margin: 0 0 18px; max-width: 780px; }
+    .phase-card {
+      background: #fff;
+      border: 1px solid var(--slate-200);
+      border-radius: 8px;
+      padding: 24px;
+      margin-bottom: 18px;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    .phase-meta { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: var(--navy-800); font-weight: 600; }
+    .clause-list { border-top: 1px solid var(--slate-200); margin-top: 16px; }
+    .clause {
+      display: grid;
+      grid-template-columns: 96px 1fr;
+      gap: 12px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--slate-100);
+    }
+    .clause-num { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; color: var(--navy-800); }
+    .clause h4 { margin: 0 0 4px; font-size: 14px; }
+    .clause p { margin: 0; font-size: 13px; color: var(--slate-600); }
+    .gate-note, .actors { font-size: 12px; color: var(--slate-700); margin: 12px 0 0; }
+    .table-wrap { background: #fff; border: 1px solid var(--slate-200); border-radius: 8px; overflow-x: auto; margin-top: 16px; }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 12.5px; }
+    th, td { padding: 11px 14px; border-bottom: 1px solid var(--slate-200); vertical-align: top; }
+    th { background: #F1F5F9; font-weight: 600; color: var(--slate-700); white-space: nowrap; }
+    tr:last-child td { border-bottom: 0; }
+    .subtext { font-size: 11.5px; color: var(--slate-500); margin-top: 3px; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .num { text-align: right; }
+    .center { text-align: center; }
+    .strong-navy { color: var(--navy-800); font-weight: 600; }
+    .status-ok { color: var(--ok); font-weight: 600; white-space: nowrap; }
+    .status-pending { color: var(--pending); font-weight: 600; white-space: nowrap; }
+    .role-A { color: var(--navy-800); font-weight: 700; }
+    .role-R { color: var(--slate-900); font-weight: 600; }
+    .role-C, .role-I { color: var(--slate-500); }
+    .empty { text-align: center; color: var(--slate-500); padding: 24px; }
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+    .filter-btn {
+      background: #E2E8F0;
+      color: var(--slate-700);
+      border: 0;
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .filter-btn.active { background: var(--navy-800); color: #fff; }
+    .flow-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .flow-step {
+      background: #fff;
+      border: 1px solid var(--slate-200);
+      border-radius: 6px;
+      padding: 12px;
+    }
+    .flow-step strong { display: block; font-size: 12.5px; margin-top: 4px; }
+    .flow-step span { display: block; font-size: 11px; color: var(--slate-500); margin-top: 3px; }
+    .stories-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-top: 16px; }
+    .story-card, .nfr-item {
+      background: #fff;
+      border: 1px solid var(--slate-200);
+      border-radius: 8px;
+      padding: 18px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .story-card h4, .nfr-item h4 { margin: 6px 0 8px; font-size: 14px; }
+    .story-card p, .nfr-item p { margin: 4px 0; font-size: 12.5px; color: var(--slate-600); }
+    footer { padding: 28px 0; background: #fff; font-size: 12px; color: var(--slate-500); }
+    @media (max-width: 768px) {
+      .nav { display: none; }
+      .clause { grid-template-columns: 1fr; gap: 4px; }
+      .flow-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media print {
+      @page { size: A4 portrait; margin: 12mm; }
+      body { background: #fff; font-size: 10pt; }
+      .topbar, .filter-bar { display: none !important; }
+      section { padding: 24px 0; }
+      .phase-card, .table-wrap, .story-card { break-inside: avoid; page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="#top">PT. Bahari Alam Ceria</a>
+      <nav class="nav">
+        <a href="#alur-kerja">Alur Kerja</a>
+        <a href="#checklist">Persyaratan</a>
+        <a href="#log-pos">Log Pos</a>
+        <a href="#prd">Spesifikasi PRD</a>
+      </nav>
+      <button class="btn" onclick="window.print()">Cetak PDF</button>
+    </div>
+  </header>
+
+  <div id="top" class="hero">
+    <div class="container">
+      <div class="kicker">BAC-PTK-BM-01 · Terminal Khusus Untuk Kepentingan Umum · Satui Barat, Tanah Bambu, Kalimantan Selatan</div>
+      <h1>Pola dan Tata Kerja: Pola Kegiatan Jasa Kepelabuhanan Bongkar Muat</h1>
+      <p>Dokumen mandiri (offline) standar Pola Kegiatan Jasa Kepelabuhanan Bongkar Muat dan Product Requirements Document (PRD) untuk PT. Bahari Alam Ceria, Desa Satui Barat, Kecamatan Satui, Kabupaten Tanah Bambu, Provinsi Kalimantan Selatan. Diekspor pada 18 Desember 2026 pukul 13.42.</p>
+    </div>
+  </div>
+
+  <div class="summary-strip">
+    <div class="container summary-grid">
+      <div class="summary-cell">
+        <div class="summary-label">Lokasi Terminal Khusus</div>
+        <div class="summary-val">Desa Satui Barat, Tanah Bambu, Kalsel</div>
+      </div>
+      <div class="summary-cell">
+        <div class="summary-label">Pemberitahuan Sandar</div>
+        <div class="summary-val mono">H-7 s/d 24 Jam</div>
+      </div>
+      <div class="summary-cell">
+        <div class="summary-label">Pembersihan Lantai Tongkang</div>
+        <div class="summary-val mono">Maks. 1 Jam Pra-Muat</div>
+      </div>
+      <div class="summary-cell">
+        <div class="summary-label">Status Verifikasi</div>
+        <div class="summary-val mono">3 / 17 Terverifikasi</div>
+      </div>
+    </div>
+  </div>
+
+  <main class="container">
+    <section id="alur-kerja">
+      <p class="section-kicker">Bagian 01 · Pola dan Tata Kerja</p>
+      <h2>Empat Tahap Kegiatan Bongkar Muat</h2>
+      <p class="muted">Rangkaian tata kerja resmi mulai dari pemenuhan administrasi pra-penumpukan, penumpukan transit, penyandaran kapal/tongkang, hingga pemuatan batubara menggunakan swing conveyor.</p>
+      
+      <article class="phase-card">
+        <div class="phase-meta">Tahap 01 · Wajib lengkap sebelum pengiriman pertama</div>
+        <h3>Pemenuhan Administrasi Pra-Penumpukan</h3>
+        <p class="muted">Kegiatan penumpukan hanya dapat dilaksanakan setelah seluruh dokumen dan persetujuan tata cara di Terminal Khusus Untuk Kepentingan Umum PT. Bahari Alam Ceria terpenuhi serta terverifikasi oleh manajemen terminal.</p>
+        <div class="clause-list">
+        <div class="clause">
+          <div class="clause-num">Pasal 1.1</div>
+          <div>
+            <h4>Persetujuan Peraturan &amp; Tata Cara Terminal</h4>
+            <p>Menyetujui seluruh peraturan serta tata cara operasional yang berlaku di Terminal Khusus Untuk Kepentingan Umum PT. Bahari Alam Ceria, Desa Satui Barat, Kecamatan Satui, Kabupaten Tanah Bambu, Provinsi Kalimantan Selatan.</p>
+          </div>
+        </div>
+        <div class="clause">
+          <div class="clause-num">Pasal 1.2</div>
+          <div>
+            <h4>Penyerahan Jadwal Penumpukan</h4>
+            <p>Menyerahkan jadwal penumpukan (rencana kedatangan armada angkut, estimasi volume, dan periode transit batubara) untuk diselaraskan dengan kapasitas lapangan penumpukan.</p>
+          </div>
+        </div>
+        <div class="clause">
+          <div class="clause-num">Pasal 1.3</div>
+          <div>
+            <h4>Daftar &amp; Surat Tugas Pengawasan</h4>
+            <p>Menyerahkan daftar personel pengawasan yang ditempatkan beserta surat tugas resmi dari perusahaan pengguna jasa/shipper agar dapat diidentifikasi di pos pengendalian.</p>
+          </div>
+        </div>
+        <div class="clause">
+          <div class="clause-num">Pasal 1.4</div>
+          <div>
+            <h4>Jadwal Transshipment &amp; Identitas Armada Laut</h4>
+            <p>Menyerahkan jadwal transshipment lengkap dengan pencantuman nama tug boat/tongkang atau nama vessel yang akan mengangkut muatan.</p>
+          </div>
+        </div></div>
+        <p class="gate-note"><strong>Kriteria Gerbang:</strong> Gerbang akses pengiriman dibuka hanya apabila keempat dokumen administrasi (1.1 s/d 1.4) berstatus lengkap dan disetujui manajemen terminal.</p>
+        <p class="actors"><strong>Pihak Terlibat:</strong> Shipper / Pengguna Jasa · Manajemen Terminal Khusus · Tim Pengawasan Lapangan</p>
+      </article>
+      <article class="phase-card">
+        <div class="phase-meta">Tahap 02 · Pencatatan 100% ritase di pos pintu masuk</div>
+        <h3>Pengangkatan dan Penumpukan</h3>
+        <p class="muted">Seluruh arus masuk batubara menuju terminal penumpukan transit (lapangan penumpukan) diatur secara terpusat agar tertib lalu lintas, akuntabel secara tonase, dan terpetakan rapi pada blok yang ditetapkan.</p>
+        <div class="clause-list">
+        <div class="clause">
+          <div class="clause-num">Pasal 2.1</div>
+          <div>
+            <h4>Mulai Pengiriman Sesuai Jadwal Manajemen</h4>
+            <p>Pengiriman batubara ke terminal penumpukan transit (lapangan penumpukan) mulai dilaksanakan sesuai tanggal dan jadwal pengiriman yang ditetapkan oleh manajemen terminal khusus untuk melayani kepentingan umum.</p>
+          </div>
+        </div>
+        <div class="clause">
+          <div class="clause-num">Pasal 2.2</div>
+          <div>
+            <h4>Pencatatan &amp; Pelaporan di Pos Pintu Masuk</h4>
+            <p>Setiap pengiriman atau penumpukan wajib dicatat secara kronologis pada pos pintu masuk dan dibuatkan laporan berkala sebagai dasar rekonsiliasi stok.</p>
+          </div>
+        </div>
+        <div class="clause">
+          <div class="clause-num">Pasal 2.3</div>
+          <div>
+            <h4>Pengaturan Penempatan Blok Terminal Transit</h4>
+            <p>Penempatan batubara pada blok terminal transit (lapangan penumpukan) sepenuhnya diatur oleh manajemen terminal khusus untuk melayani kepentingan umum guna mencegah tercampurnya muatan antar shipper.</p>
+          </div>
+        </div></div>
+        <p class="gate-note"><strong>Kriteria Gerbang:</strong> Setiap truk/armada yang menurunkan batubara memiliki nomor registrasi pos masuk serta instruksi blok penempatan resmi.</p>
+        <p class="actors"><strong>Pihak Terlibat:</strong> Manajemen Terminal Khusus · Petugas Pos Pintu Masuk · Armada Angkut / Shipper</p>
+      </article>
+      <article class="phase-card">
+        <div class="phase-meta">Tahap 03 · Pemberitahuan H-7 s/d H-24 jam · Bersih T-1 jam</div>
+        <h3>Penyandaran Kapal dan/atau Tongkang</h3>
+        <p class="muted">Kapal dan tongkang disandarkan mengikuti standar serta jadwal yang diatur oleh manajemen terminal khusus setelah terpenuhinya tahapan pemberitahuan awal, surat pernyataan penerimaan, izin sandar, inspeksi fisik, dan persiapan lantai muat.</p>
+        <div class="clause-list">
+        <div class="clause">
+          <div class="clause-num">Pasal 3.1</div>
+          <div>
+            <h4>Pemberitahuan Shipping / Agen (H-7 s/d 24 Jam)</h4>
+            <p>Pemberitahuan resmi kedatangan dari pihak shipping/agen sejak 7 (tujuh) hari hingga paling lambat 24 jam sebelum jadwal sandar.</p>
+          </div>
+        </div>
+        <div class="clause">
+          <div class="clause-num">Pasal 3.2</div>
+          <div>
+            <h4>Surat Pernyataan Penerimaan</h4>
+            <p>Penyerahan surat pernyataan penerimaan antara pihak shipping/agen dengan pihak shipper sebagai dasar hukum penerimaan muatan.</p>
+          </div>
+        </div>
+        <div class="clause">
+          <div class="clause-num">Pasal 3.3</div>
+          <div>
+            <h4>Izin Sandar / Shipping</h4>
+            <p>Terbitnya izin sandar/shipping dari Kepala Terminal Khusus untuk melayani kepentingan umum atau petugas yang ditunjuk.</p>
+          </div>
+        </div>
+        <div class="clause">
+          <div class="clause-num">Pasal 3.4</div>
+          <div>
+            <h4>Pemeriksaan Fisik Kapal</h4>
+            <p>Pemeriksaan kondisi teknis dan kelayakan sandar kapal/tongkang oleh petugas Terminal Khusus untuk melayani kepentingan umum.</p>
+          </div>
+        </div>
+        <div class="clause">
+          <div class="clause-num">Pasal 3.5</div>
+          <div>
+            <h4>Pengukuran Initial Draft (Draft Awal)</h4>
+            <p>Pengukuran sarat awal kapal/tongkang sebelum muatan pertama dimasukkan sebagai acuan penghitungan kuantitas muatan.</p>
+          </div>
+        </div>
+        <div class="clause">
+          <div class="clause-num">Pasal 3.6</div>
+          <div>
+            <h4>Pembersihan Lantai Kapal/Tongkang</h4>
+            <p>Pembersihan lantai kapal/tongkang wajib diselesaikan paling lama 1 (satu) jam sebelum pemuatan (loading conveying) dimulai.</p>
+          </div>
+        </div></div>
+        <p class="gate-note"><strong>Kriteria Gerbang:</strong> Izin sandar terbit, pemeriksaan kondisi kapal selesai, dan lantai tongkang dinyatakan bersih minimal 1 jam sebelum conveying running.</p>
+        <p class="actors"><strong>Pihak Terlibat:</strong> Shipping / Agen · Shipper · Kepala Terminal Khusus · Petugas Pemeriksa</p>
+      </article>
+      <article class="phase-card">
+        <div class="phase-meta">Tahap 04 · Tanda tangan 3 pihak wajib sebelum conveying</div>
+        <h3>Pemuatan Batubara ke Kapal dan/atau Tongkang</h3>
+        <p class="muted">Proses pemuatan melalui sistem conveyor mengutamakan akurasi muatan dan stabilitas kapal. Conveying hanya dijalankan atas perintah petugas terminal khusus dengan penyesuaian arah swing conveyor untuk menjaga trim dan keseimbangan lambung.</p>
+        <div class="clause-list">
+        <div class="clause">
+          <div class="clause-num">Pasal 4.1</div>
+          <div>
+            <h4>Pemeriksaan Kondisi Kapal Pra-Muat</h4>
+            <p>Pemuatan hanya boleh dilaksanakan setelah pemeriksaan kondisi kapal selesai dilakukan dan disetujui oleh petugas terminal khusus untuk melayani kepentingan umum.</p>
+          </div>
+        </div>
+        <div class="clause">
+          <div class="clause-num">Pasal 4.2</div>
+          <div>
+            <h4>Pengesahan Hasil Initial Draft (3 Pihak)</h4>
+            <p>Hasil pengukuran initial draft (draft awal) wajib ditandatangani bersama oleh surveyor, pihak shipper, dan petugas terminal khusus untuk melayani kepentingan umum.</p>
+          </div>
+        </div>
+        <div class="clause">
+          <div class="clause-num">Pasal 4.3</div>
+          <div>
+            <h4>Penentuan Mulai Pemuatan (Conveying Running)</h4>
+            <p>Waktu mulai pemuatan (conveying running) ditetapkan dan diperintahkan langsung oleh petugas terminal khusus.</p>
+          </div>
+        </div>
+        <div class="clause">
+          <div class="clause-num">Pasal 4.4</div>
+          <div>
+            <h4>Pergerakan Arah Swing Conveyor &amp; Keseimbangan Kapal</h4>
+            <p>Pergerakan arah swing conveyor diatur secara terukur guna memberikan kesempatan bagi petugas untuk melakukan pemeriksaan keseimbangan kapal (list dan trim) selama pemuatan berlangsung.</p>
+          </div>
+        </div></div>
+        <p class="gate-note"><strong>Kriteria Gerbang:</strong> Berita acara initial draft ditandatangani ketiga pihak dan pemantauan keseimbangan kapal dilakukan pada setiap siklus pergerakan swing conveyor.</p>
+        <p class="actors"><strong>Pihak Terlibat:</strong> Surveyor · Shipper · Petugas Terminal Khusus · Operator Conveyor</p>
+      </article>
+    </section>
+
+    <section id="checklist">
+      <p class="section-kicker">Bagian 02 · Matriks Kepatuhan</p>
+      <h2>Daftar Periksa Persyaratan Dokumen</h2>
+      <div class="filter-bar" data-target="checklist-table">
+        <button class="filter-btn active" onclick="filterTable('checklist-table', 'all', this)">Semua</button>
+        <button class="filter-btn" onclick="filterTable('checklist-table', 'administrasi', this)">Administrasi</button>
+        <button class="filter-btn" onclick="filterTable('checklist-table', 'penumpukan', this)">Penumpukan</button>
+        <button class="filter-btn" onclick="filterTable('checklist-table', 'penyandaran', this)">Penyandaran</button>
+        <button class="filter-btn" onclick="filterTable('checklist-table', 'pemuatan', this)">Pemuatan</button>
+      </div>
+      <div class="table-wrap">
+        <table id="checklist-table">
+          <thead>
+            <tr>
+              <th>Kode</th>
+              <th>Persyaratan &amp; Bukti</th>
+              <th>Tahap</th>
+              <th>Pelaksana</th>
+              <th>Waktu / SLA</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+        <tr data-phase="administrasi">
+          <td class="mono">ADM-01</td>
+          <td>
+            <strong>Persetujuan Peraturan &amp; Tata Cara Terminal</strong>
+            <div class="subtext">Bukti: Surat persetujuan bermeterai</div>
+          </td>
+          <td>Administrasi</td>
+          <td>Shipper</td>
+          <td class="mono">Sebelum pengiriman ke-1</td>
+          <td class="status-ok">Terverifikasi</td>
+        </tr>
+        <tr data-phase="administrasi">
+          <td class="mono">ADM-02</td>
+          <td>
+            <strong>Jadwal Penumpukan Batubara</strong>
+            <div class="subtext">Bukti: Dokumen jadwal penumpukan</div>
+          </td>
+          <td>Administrasi</td>
+          <td>Shipper</td>
+          <td class="mono">Pra-penumpukan</td>
+          <td class="status-ok">Terverifikasi</td>
+        </tr>
+        <tr data-phase="administrasi">
+          <td class="mono">ADM-03</td>
+          <td>
+            <strong>Daftar &amp; Surat Tugas Pengawasan</strong>
+            <div class="subtext">Bukti: Surat tugas &amp; daftar pengawas</div>
+          </td>
+          <td>Administrasi</td>
+          <td>Shipper</td>
+          <td class="mono">Pra-penumpukan</td>
+          <td class="status-pending">Belum Siap</td>
+        </tr>
+        <tr data-phase="administrasi">
+          <td class="mono">ADM-04</td>
+          <td>
+            <strong>Jadwal Transshipment &amp; Nama Armada</strong>
+            <div class="subtext">Bukti: Jadwal transshipment resmi</div>
+          </td>
+          <td>Administrasi</td>
+          <td>Shipper / Agen</td>
+          <td class="mono">Pra-penumpukan</td>
+          <td class="status-pending">Belum Siap</td>
+        </tr>
+        <tr data-phase="penumpukan">
+          <td class="mono">PNM-01</td>
+          <td>
+            <strong>Kesuaian Tanggal &amp; Jadwal Pengiriman</strong>
+            <div class="subtext">Bukti: Surat jalan &amp; jadwal disetujui</div>
+          </td>
+          <td>Penumpukan</td>
+          <td>Armada / Shipper</td>
+          <td class="mono">Sesuai jadwal aktif</td>
+          <td class="status-ok">Terverifikasi</td>
+        </tr>
+        <tr data-phase="penumpukan">
+          <td class="mono">PNM-02</td>
+          <td>
+            <strong>Pencatatan &amp; Laporan Pos Pintu Masuk</strong>
+            <div class="subtext">Bukti: Log &amp; laporan pos pintu masuk</div>
+          </td>
+          <td>Penumpukan</td>
+          <td>Petugas Pos Pintu Masuk</td>
+          <td class="mono">Setiap pengiriman</td>
+          <td class="status-pending">Belum Siap</td>
+        </tr>
+        <tr data-phase="penumpukan">
+          <td class="mono">PNM-03</td>
+          <td>
+            <strong>Penempatan Blok Lapangan Transit</strong>
+            <div class="subtext">Bukti: Kartu penempatan blok</div>
+          </td>
+          <td>Penumpukan</td>
+          <td>Pengawas / Operator</td>
+          <td class="mono">Saat pembongkaran truk</td>
+          <td class="status-pending">Belum Siap</td>
+        </tr>
+        <tr data-phase="penyandaran">
+          <td class="mono">SND-01</td>
+          <td>
+            <strong>Pemberitahuan Kedatangan Shipping/Agen</strong>
+            <div class="subtext">Bukti: Notice of Arrival / surat agen</div>
+          </td>
+          <td>Penyandaran</td>
+          <td>Shipping / Agen</td>
+          <td class="mono">H-7 s/d H-24 jam</td>
+          <td class="status-pending">Belum Siap</td>
+        </tr>
+        <tr data-phase="penyandaran">
+          <td class="mono">SND-02</td>
+          <td>
+            <strong>Surat Pernyataan Penerimaan Muatan</strong>
+            <div class="subtext">Bukti: Surat pernyataan bersama</div>
+          </td>
+          <td>Penyandaran</td>
+          <td>Shipping / Agen &amp; Shipper</td>
+          <td class="mono">Sebelum izin sandar</td>
+          <td class="status-pending">Belum Siap</td>
+        </tr>
+        <tr data-phase="penyandaran">
+          <td class="mono">SND-03</td>
+          <td>
+            <strong>Izin Sandar / Shipping</strong>
+            <div class="subtext">Bukti: Dokumen izin sandar resmi</div>
+          </td>
+          <td>Penyandaran</td>
+          <td>Kepala Terminal / Petugas</td>
+          <td class="mono">Sebelum olah gerak sandar</td>
+          <td class="status-pending">Belum Siap</td>
+        </tr>
+        <tr data-phase="penyandaran">
+          <td class="mono">SND-04</td>
+          <td>
+            <strong>Pemeriksaan Kapal / Tongkang</strong>
+            <div class="subtext">Bukti: Checklist inspeksi kapal</div>
+          </td>
+          <td>Penyandaran</td>
+          <td>Petugas Terminal Khusus</td>
+          <td class="mono">Setelah sandar</td>
+          <td class="status-pending">Belum Siap</td>
+        </tr>
+        <tr data-phase="penyandaran">
+          <td class="mono">SND-05</td>
+          <td>
+            <strong>Pengukuran Initial Draft (Draft Awal)</strong>
+            <div class="subtext">Bukti: Lembar bacaan initial draft</div>
+          </td>
+          <td>Penyandaran</td>
+          <td>Surveyor &amp; Petugas</td>
+          <td class="mono">Pra-pemuatan</td>
+          <td class="status-pending">Belum Siap</td>
+        </tr>
+        <tr data-phase="penyandaran">
+          <td class="mono">SND-06</td>
+          <td>
+            <strong>Pembersihan Lantai Kapal / Tongkang</strong>
+            <div class="subtext">Bukti: Berita acara kesiapan palka</div>
+          </td>
+          <td>Penyandaran</td>
+          <td>Shipping / Agen / Kru</td>
+          <td class="mono">Maks. T-1 jam conveying</td>
+          <td class="status-pending">Belum Siap</td>
+        </tr>
+        <tr data-phase="pemuatan">
+          <td class="mono">PMU-01</td>
+          <td>
+            <strong>Otorisasi Pemeriksaan Pra-Pemuatan</strong>
+            <div class="subtext">Bukti: Clearance muat</div>
+          </td>
+          <td>Pemuatan</td>
+          <td>Petugas Terminal Khusus</td>
+          <td class="mono">Sesaat sebelum muat</td>
+          <td class="status-pending">Belum Siap</td>
+        </tr>
+        <tr data-phase="pemuatan">
+          <td class="mono">PMU-02</td>
+          <td>
+            <strong>Tanda Tangan Initial Draft Tiga Pihak</strong>
+            <div class="subtext">Bukti: Berita acara bertanda tangan</div>
+          </td>
+          <td>Pemuatan</td>
+          <td>Surveyor, Shipper, Petugas</td>
+          <td class="mono">Wajib sebelum conveying</td>
+          <td class="status-pending">Belum Siap</td>
+        </tr>
+        <tr data-phase="pemuatan">
+          <td class="mono">PMU-03</td>
+          <td>
+            <strong>Perintah Mulai Conveying Running</strong>
+            <div class="subtext">Bukti: Log waktu start conveyor</div>
+          </td>
+          <td>Pemuatan</td>
+          <td>Petugas Terminal Khusus</td>
+          <td class="mono">T=0 pemuatan</td>
+          <td class="status-pending">Belum Siap</td>
+        </tr>
+        <tr data-phase="pemuatan">
+          <td class="mono">PMU-04</td>
+          <td>
+            <strong>Kontrol Swing Conveyor &amp; Keseimbangan</strong>
+            <div class="subtext">Bukti: Log trim &amp; posisi swing</div>
+          </td>
+          <td>Pemuatan</td>
+          <td>Operator &amp; Petugas Terminal</td>
+          <td class="mono">Selama pemuatan</td>
+          <td class="status-pending">Belum Siap</td>
+        </tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="log-pos">
+      <p class="section-kicker">Bagian 03 · Pasal 2.2 &amp; 2.3</p>
+      <h2>Laporan Pos Pintu Masuk &amp; Blok Transit</h2>
+      <p class="muted">Total tonase tercatat saat ekspor: <strong class="mono">85.10 MT</strong> (3 ritase).</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>No. Log</th>
+              <th>Waktu Masuk</th>
+              <th>No. Polisi</th>
+              <th>Shipper</th>
+              <th>Blok</th>
+              <th class="num">Tonase (MT)</th>
+              <th>Target Kapal</th>
+              <th>Petugas</th>
+            </tr>
+          </thead>
+          <tbody>
+        <tr>
+          <td class="mono">LOG-2026-001</td>
+          <td class="mono">2026-12-18 07:15</td>
+          <td class="mono"><strong>DA 8421 TH</strong></td>
+          <td>PT. Borneo Energi Mandiri</td>
+          <td class="mono">Blok A-02</td>
+          <td class="mono num">28.40</td>
+          <td>BG. Bakti Jaya 08 / TB. Merak IX</td>
+          <td>Hendra Wijaya</td>
+        </tr>
+        <tr>
+          <td class="mono">LOG-2026-002</td>
+          <td class="mono">2026-12-18 07:42</td>
+          <td class="mono"><strong>DA 8810 BK</strong></td>
+          <td>PT. Borneo Energi Mandiri</td>
+          <td class="mono">Blok A-02</td>
+          <td class="mono num">29.10</td>
+          <td>BG. Bakti Jaya 08 / TB. Merak IX</td>
+          <td>Hendra Wijaya</td>
+        </tr>
+        <tr>
+          <td class="mono">LOG-2026-003</td>
+          <td class="mono">2026-12-18 08:18</td>
+          <td class="mono"><strong>DA 9045 SC</strong></td>
+          <td>CV. Satui Bara Utama</td>
+          <td class="mono">Blok B-01</td>
+          <td class="mono num">27.60</td>
+          <td>MV. Seafarer Nusantara</td>
+          <td>Rahmat Hidayat</td>
+        </tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="prd">
+      <p class="section-kicker">Bagian 04 · Product Requirements Document (PRD)</p>
+      <h2>Spesifikasi Sistem Informasi Kepelabuhanan</h2>
+
+      <h3>Alur Status Transshipment</h3>
+      <div class="flow-grid">
+        <div class="flow-step"><div class="phase-meta">01</div><strong>Pra-Administrasi</strong><span>4 Berkas Wajib</span></div>
+        <div class="flow-step"><div class="phase-meta">02</div><strong>Penumpukan</strong><span>Pos Masuk &amp; Blok</span></div>
+        <div class="flow-step"><div class="phase-meta">03</div><strong>Pemberitahuan</strong><span>H-7 s/d H-24 Jam</span></div>
+        <div class="flow-step"><div class="phase-meta">04</div><strong>Izin Sandar</strong><span>Inspeksi &amp; Bersih T-1 Jam</span></div>
+        <div class="flow-step"><div class="phase-meta">05</div><strong>Initial Draft</strong><span>Tanda Tangan 3 Pihak</span></div>
+        <div class="flow-step"><div class="phase-meta">06</div><strong>Conveying</strong><span>Swing &amp; Keseimbangan</span></div>
+      </div>
+
+      <h3 style="margin-top:32px;">Kebutuhan Fungsional (FR-01 s/d FR-12)</h3>
+      <div class="filter-bar" data-target="fr-table">
+        <button class="filter-btn active" onclick="filterTable('fr-table', 'all', this)">Semua</button>
+        <button class="filter-btn" onclick="filterTable('fr-table', 'administrasi', this)">Administrasi</button>
+        <button class="filter-btn" onclick="filterTable('fr-table', 'penumpukan', this)">Penumpukan</button>
+        <button class="filter-btn" onclick="filterTable('fr-table', 'penyandaran', this)">Penyandaran</button>
+        <button class="filter-btn" onclick="filterTable('fr-table', 'pemuatan', this)">Pemuatan</button>
+      </div>
+      <div class="table-wrap">
+        <table id="fr-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Modul</th>
+              <th>Deskripsi Kebutuhan &amp; Acceptance Criteria</th>
+              <th>Pasal</th>
+              <th>Prioritas</th>
+            </tr>
+          </thead>
+          <tbody>
+      <tr data-phase="administrasi">
+        <td class="mono strong-navy">FR-01</td>
+        <td><strong>Portal Registrasi &amp; Tata Cara</strong></td>
+        <td>
+          <div>Menyediakan form persetujuan digital atas peraturan dan tata cara operasional Terminal Khusus PT. Bahari Alam Ceria dengan arsip stempel waktu.</div>
+          <div class="subtext"><strong>Acceptance Criteria:</strong> Sistem mengunci pembuatan jadwal penumpukan apabila kotak persetujuan peraturan belum ditandatangani.</div>
+        </td>
+        <td class="mono">1.1</td>
+        <td>Wajib</td>
+      </tr>
+      <tr data-phase="administrasi">
+        <td class="mono strong-navy">FR-02</td>
+        <td><strong>Manajemen Jadwal Penumpukan</strong></td>
+        <td>
+          <div>Mengunggah dan memvalidasi jadwal penumpukan batubara beserta estimasi volume dan rentang tanggal pengiriman.</div>
+          <div class="subtext"><strong>Acceptance Criteria:</strong> Admin terminal dapat menyetujui, meminta revisi, atau menolak jadwal serta otomatis menetapkan tanggal mulai.</div>
+        </td>
+        <td class="mono">1.2</td>
+        <td>Wajib</td>
+      </tr>
+      <tr data-phase="administrasi">
+        <td class="mono strong-navy">FR-03</td>
+        <td><strong>Registrasi Pengawas</strong></td>
+        <td>
+          <div>Menyimpan daftar nama pengawas lapangan yang ditempatkan beserta lampiran surat tugas resmi dalam format PDF/JPG.</div>
+          <div class="subtext"><strong>Acceptance Criteria:</strong> Petugas pos pintu masuk dapat mencari nama pengawas aktif berdasarkan perusahaan shipper.</div>
+        </td>
+        <td class="mono">1.3</td>
+        <td>Wajib</td>
+      </tr>
+      <tr data-phase="administrasi">
+        <td class="mono strong-navy">FR-04</td>
+        <td><strong>Jadwal Transshipment</strong></td>
+        <td>
+          <div>Mencatat jadwal transshipment beserta nama tug boat/tongkang atau vessel tujuan pengangkutan.</div>
+          <div class="subtext"><strong>Acceptance Criteria:</strong> Data kapal terhubung langsung ke antrean izin sandar agar tidak terjadi input ganda.</div>
+        </td>
+        <td class="mono">1.4</td>
+        <td>Wajib</td>
+      </tr>
+      <tr data-phase="penumpukan">
+        <td class="mono strong-navy">FR-05</td>
+        <td><strong>Kontrol Jadwal Masuk</strong></td>
+        <td>
+          <div>Memvalidasi bahwa setiap ritase pengiriman batubara hanya dapat masuk sesuai tanggal dan jadwal aktif yang ditetapkan manajemen.</div>
+          <div class="subtext"><strong>Acceptance Criteria:</strong> Sistem memberi penanda peringatan apabila truk tiba di luar tanggal jadwal resmi.</div>
+        </td>
+        <td class="mono">2.1</td>
+        <td>Wajib</td>
+      </tr>
+      <tr data-phase="penumpukan">
+        <td class="mono strong-navy">FR-06</td>
+        <td><strong>Log Pos Pintu Masuk &amp; Laporan</strong></td>
+        <td>
+          <div>Form pencatatan cepat setiap pengiriman/penumpukan di pos pintu masuk lengkap dengan generator laporan harian dan ekspor CSV.</div>
+          <div class="subtext"><strong>Acceptance Criteria:</strong> Setiap transaksi tersimpan permanen dengan nomor urut, waktu masuk, armada, shipper, blok, dan tonase.</div>
+        </td>
+        <td class="mono">2.2</td>
+        <td>Wajib</td>
+      </tr>
+      <tr data-phase="penumpukan">
+        <td class="mono strong-navy">FR-07</td>
+        <td><strong>Pemetaan Blok Transit</strong></td>
+        <td>
+          <div>Menampilkan alokasi blok lapangan penumpukan transit yang ditetapkan manajemen terminal khusus untuk masing-masing shipper.</div>
+          <div class="subtext"><strong>Acceptance Criteria:</strong> Perubahan alokasi blok hanya dapat dilakukan oleh peran Manajemen Terminal dengan jejak audit.</div>
+        </td>
+        <td class="mono">2.3</td>
+        <td>Tinggi</td>
+      </tr>
+      <tr data-phase="penyandaran">
+        <td class="mono strong-navy">FR-08</td>
+        <td><strong>Validasi Pemberitahuan Sandar</strong></td>
+        <td>
+          <div>Memverifikasi jendela pemberitahuan shipping/agen antara 7 (tujuh) hari hingga 24 jam sebelum estimasi waktu sandar (ETA).</div>
+          <div class="subtext"><strong>Acceptance Criteria:</strong> Sistem menampilkan indikator status kepatuhan SLA (tepat waktu / terlambat / terlalu dini) berdasarkan selisih ETA.</div>
+        </td>
+        <td class="mono">3.1</td>
+        <td>Wajib</td>
+      </tr>
+      <tr data-phase="penyandaran">
+        <td class="mono strong-navy">FR-09</td>
+        <td><strong>Arsip Pernyataan &amp; Izin Sandar</strong></td>
+        <td>
+          <div>Mengelola surat pernyataan penerimaan (shipping/agen ↔ shipper) dan menerbitkan dokumen izin sandar/shipping dari Kepala Terminal Khusus.</div>
+          <div class="subtext"><strong>Acceptance Criteria:</strong> Tombol terbitkan izin sandar nonaktif hingga surat pernyataan penerimaan berstatus terunggah dan terverifikasi.</div>
+        </td>
+        <td class="mono">3.2, 3.3</td>
+        <td>Wajib</td>
+      </tr>
+      <tr data-phase="penyandaran">
+        <td class="mono strong-navy">FR-10</td>
+        <td><strong>Inspeksi Kapal &amp; Kesiapan Lantai</strong></td>
+        <td>
+          <div>Formulir inspeksi kondisi kapal/tongkang oleh petugas dan timer hitung mundur pembersihan lantai kapal paling lama 1 jam sebelum loading conveying.</div>
+          <div class="subtext"><strong>Acceptance Criteria:</strong> Sistem mencegah perubahan status ke &quot;Siap Muat&quot; bila pembersihan lantai belum dikonfirmasi minimal 1 jam sebelumnya.</div>
+        </td>
+        <td class="mono">3.4, 3.6</td>
+        <td>Wajib</td>
+      </tr>
+      <tr data-phase="pemuatan">
+        <td class="mono strong-navy">FR-11</td>
+        <td><strong>Berita Acara Initial Draft 3 Pihak</strong></td>
+        <td>
+          <div>Mencatat pembacaan draft awal (depan/belakang, kiri/kanan) dan mengelola tanda tangan digital/verifikasi dari surveyor, shipper, dan petugas terminal khusus.</div>
+          <div class="subtext"><strong>Acceptance Criteria:</strong> Instruksi conveying running terkunci sampai ketiga pihak menyatakan persetujuan draft awal.</div>
+        </td>
+        <td class="mono">3.5, 4.1, 4.2</td>
+        <td>Wajib</td>
+      </tr>
+      <tr data-phase="pemuatan">
+        <td class="mono strong-navy">FR-12</td>
+        <td><strong>Log Conveying &amp; Swing Balance</strong></td>
+        <td>
+          <div>Mencatat waktu mulai conveying running atas perintah petugas terminal khusus dan mendokumentasikan arah swing conveyor serta pemeriksaan keseimbangan kapal.</div>
+          <div class="subtext"><strong>Acceptance Criteria:</strong> Setiap perpindahan arah swing conveyor (Port / Center / Starboard) dapat dicatat bersamaan dengan catatan trim/list.</div>
+        </td>
+        <td class="mono">4.3, 4.4</td>
+        <td>Wajib</td>
+      </tr></tbody>
+        </table>
+      </div>
+
+      <h3 style="margin-top:32px;">Matriks Tanggung Jawab (RACI)</h3>
+      <p class="subtext">R: Responsible (Pelaksana) · A: Accountable (Pemilik keputusan akhir) · C: Consulted (Dimintai masukan) · I: Informed (Diberi laporan)</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Aktivitas Operasional</th>
+              <th class="center">Manajemen</th>
+              <th class="center">Petugas</th>
+              <th class="center">Pos Masuk</th>
+              <th class="center">Shipping/Agen</th>
+              <th class="center">Shipper</th>
+              <th class="center">Surveyor</th>
+            </tr>
+          </thead>
+          <tbody>
+      <tr>
+        <td><strong>Persetujuan peraturan &amp; tata cara terminal</strong></td>
+        <td class="center mono role-A">A</td>
+        <td class="center mono role-I">I</td>
+        <td class="center mono role-I">I</td>
+        <td class="center mono role-I">I</td>
+        <td class="center mono role-R">R</td>
+        <td class="center mono role-I">I</td>
+      </tr>
+      <tr>
+        <td><strong>Penyerahan jadwal penumpukan &amp; surat tugas pengawas</strong></td>
+        <td class="center mono role-A">A</td>
+        <td class="center mono role-I">I</td>
+        <td class="center mono role-I">I</td>
+        <td class="center mono role-I">I</td>
+        <td class="center mono role-R">R</td>
+        <td class="center mono role-I">I</td>
+      </tr>
+      <tr>
+        <td><strong>Pencatatan &amp; pelaporan ritase di pos pintu masuk</strong></td>
+        <td class="center mono role-A">A</td>
+        <td class="center mono role-C">C</td>
+        <td class="center mono role-R">R</td>
+        <td class="center mono role-I">I</td>
+        <td class="center mono role-I">I</td>
+        <td class="center mono role-I">I</td>
+      </tr>
+      <tr>
+        <td><strong>Alokasi blok lapangan penumpukan transit</strong></td>
+        <td class="center mono role-A">A</td>
+        <td class="center mono role-R">R</td>
+        <td class="center mono role-I">I</td>
+        <td class="center mono role-I">I</td>
+        <td class="center mono role-C">C</td>
+        <td class="center mono role-I">I</td>
+      </tr>
+      <tr>
+        <td><strong>Pemberitahuan sandar (H-7 s/d 24 jam) &amp; pernyataan terima</strong></td>
+        <td class="center mono role-A">A</td>
+        <td class="center mono role-I">I</td>
+        <td class="center mono role-I">I</td>
+        <td class="center mono role-R">R</td>
+        <td class="center mono role-R">R</td>
+        <td class="center mono role-I">I</td>
+      </tr>
+      <tr>
+        <td><strong>Penerbitan izin sandar / shipping</strong></td>
+        <td class="center mono role-A">A</td>
+        <td class="center mono role-R">R</td>
+        <td class="center mono role-I">I</td>
+        <td class="center mono role-I">I</td>
+        <td class="center mono role-I">I</td>
+        <td class="center mono role-I">I</td>
+      </tr>
+      <tr>
+        <td><strong>Pemeriksaan kapal &amp; pembersihan lantai (maks. T-1 jam)</strong></td>
+        <td class="center mono role-I">I</td>
+        <td class="center mono role-A">A</td>
+        <td class="center mono role-I">I</td>
+        <td class="center mono role-R">R</td>
+        <td class="center mono role-C">C</td>
+        <td class="center mono role-I">I</td>
+      </tr>
+      <tr>
+        <td><strong>Penandatanganan initial draft (draft awal)</strong></td>
+        <td class="center mono role-I">I</td>
+        <td class="center mono role-R">R</td>
+        <td class="center mono role-I">I</td>
+        <td class="center mono role-I">I</td>
+        <td class="center mono role-R">R</td>
+        <td class="center mono role-R">R</td>
+      </tr>
+      <tr>
+        <td><strong>Komando conveying running &amp; inspeksi keseimbangan swing</strong></td>
+        <td class="center mono role-I">I</td>
+        <td class="center mono role-A">A</td>
+        <td class="center mono role-I">I</td>
+        <td class="center mono role-I">I</td>
+        <td class="center mono role-I">I</td>
+        <td class="center mono role-C">C</td>
+      </tr></tbody>
+        </table>
+      </div>
+
+      <h3 style="margin-top:32px;">User Stories &amp; Skenario Penerimaan</h3>
+      <div class="stories-grid">
+      <article class="story-card">
+        <div class="phase-meta">US-01 · Manajemen Terminal Khusus</div>
+        <h4>Memverifikasi 4 berkas pra-penumpukan sebelum membuka akses ritase batubara.</h4>
+        <p><strong>Given:</strong> Shipper telah mengajukan rencana pengiriman baru untuk lapangan penumpukan transit.</p>
+        <p><strong>When:</strong> Manajemen memeriksa persetujuan peraturan, jadwal penumpukan, surat tugas pengawasan, dan jadwal transshipment.</p>
+        <p><strong>Then:</strong> Status berubah menjadi &quot;Diizinkan Penumpukan&quot; dan blok penempatan dapat ditetapkan.</p>
+      </article>
+      <article class="story-card">
+        <div class="phase-meta">US-02 · Petugas Pos Pintu Masuk</div>
+        <h4>Mencatat setiap kendaraan batubara masuk dan menerbitkan laporan harian tanpa penulisan ulang manual.</h4>
+        <p><strong>Given:</strong> Armada angkut tiba di gerbang sesuai jadwal pengiriman aktif.</p>
+        <p><strong>When:</strong> Petugas memasukkan nomor polisi, nama shipper, blok tujuan, dan tonase.</p>
+        <p><strong>Then:</strong> Data tersimpan pada buku log digital, tampil pada rekap harian, dan dapat diekspor ke CSV.</p>
+      </article>
+      <article class="story-card">
+        <div class="phase-meta">US-03 · Kepala Terminal Khusus</div>
+        <h4>Memastikan kepatuhan jendela pemberitahuan H-7 s/d 24 jam sebelum menerbitkan izin sandar.</h4>
+        <p><strong>Given:</strong> Shipping/agen mengirimkan pemberitahuan sandar dan surat pernyataan penerimaan bersama shipper.</p>
+        <p><strong>When:</strong> Kepala terminal atau petugas yang ditunjuk memvalidasi kelengkapan kedua dokumen.</p>
+        <p><strong>Then:</strong> Izin sandar diterbitkan dan kapal dijadwalkan untuk pemeriksaan fisik.</p>
+      </article>
+      <article class="story-card">
+        <div class="phase-meta">US-04 · Surveyor, Shipper &amp; Petugas Terminal</div>
+        <h4>Mengesahkan hasil initial draft dan memantau keseimbangan kapal saat pemuatan conveyor berjalan.</h4>
+        <p><strong>Given:</strong> Lantai tongkang telah bersih minimal 1 jam sebelum conveying dan pemeriksaan kapal telah lulus.</p>
+        <p><strong>When:</strong> Ketiga pihak menandatangani initial draft dan petugas memberi komando conveying running.</p>
+        <p><strong>Then:</strong> Pergerakan swing conveyor dicatat untuk memastikan keseimbangan kapal tetap aman selama pemuatan.</p>
+      </article></div>
+
+      <h3 style="margin-top:32px;">Kebutuhan Non-Fungsional</h3>
+      <div class="stories-grid">
+      <div class="nfr-item">
+        <h4>Keterlacakan &amp; Audit Trail</h4>
+        <p>Seluruh perubahan status, persetujuan izin sandar, log pos masuk, dan pengesahan initial draft wajib menyimpan cap waktu dan identitas petugas.</p>
+      </div>
+      <div class="nfr-item">
+        <h4>Aksesibilitas Dermaga &amp; Pos Lapangan</h4>
+        <p>Antarmuka responsif untuk tablet dan laptop di pos pintu masuk maupun area dermaga dengan kontras teks tinggi di bawah cahaya matahari.</p>
+      </div>
+      <div class="nfr-item">
+        <h4>Ketahanan Koneksi &amp; Pencadangan</h4>
+        <p>Dukungan penyimpanan sementara saat jaringan pesisir Satui terganggu serta ekspor berkala (CSV/cetak PDF) untuk arsip fisik resmi.</p>
+      </div>
+      <div class="nfr-item">
+        <h4>Pemisahan Kewenangan (RBAC)</h4>
+        <p>Hak akses dibedakan tegas antara Manajemen Terminal, Petugas Terminal/Conveyor, Pos Pintu Masuk, Shipping/Agen, Shipper, dan Surveyor.</p>
+      </div></div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <strong>PT. Bahari Alam Ceria</strong> — Terminal Khusus Untuk Kepentingan Umum · Desa Satui Barat, Kecamatan Satui, Kabupaten Tanah Bambu, Provinsi Kalimantan Selatan
+    </div>
+  </footer>
+
+  <script>
+    function filterTable(tableId, phase, btn) {
+      var bar = btn.parentElement;
+      if (bar) {
+        var buttons = bar.querySelectorAll('.filter-btn');
+        for (var i = 0; i < buttons.length; i++) buttons[i].classList.remove('active');
+      }
+      btn.classList.add('active');
+      var rows = document.querySelectorAll('#' + tableId + ' tbody tr[data-phase]');
+      for (var j = 0; j < rows.length; j++) {
+        var rowPhase = rows[j].getAttribute('data-phase');
+        rows[j].style.display = (phase === 'all' || rowPhase === phase) ? '' : 'none';
+      }
+    }
+  </script>
+</body>
+</html>
